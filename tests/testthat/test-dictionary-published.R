@@ -6,12 +6,6 @@ if (!exists("run_update", mode = "function")) {
 .dictionary_csv <- normalizePath(testthat::test_path("..", "..", "dictionary.csv"),
                                  mustWork = FALSE)
 
-# Columns without a description until their meaning is settled, and why.
-.undescribed <- c(
-  cran_names_all.last_seen =
-    "every run dates every name, also one CRAN no longer lists, and the code's comment says otherwise"
-)
-
 # One archived package and one on CRAN, with every reader run_update() needs.
 .dictionary_io <- function() {
   no_names <- data.frame(name_lower = character(0), canonical_name = character(0),
@@ -45,8 +39,7 @@ test_that("the run publishes a description of every table and column", {
   rows <- read_dictionary(.dictionary_csv)
   con <- DBI::dbConnect(RSQLite::SQLite(), file.path(out, "cran-archive.db"))
   withr::defer(DBI::dbDisconnect(con))
-  expect_equal(dictionary_problems(con, rows),
-               paste(names(.undescribed), "has no description"))
+  expect_equal(dictionary_problems(con, rows), character(0))
   expect_equal(DBI::dbReadTable(con, "data_dictionary"), rows)
   m <- jsonlite::read_json(file.path(out, "manifest.json"))
   expect_equal(m$tables$data_dictionary, nrow(rows))
