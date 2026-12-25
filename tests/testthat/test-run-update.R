@@ -358,7 +358,11 @@ test_that("run_update: aborts on an implausibly small current-packages fetch", {
 
 test_that("run_update: force_full bypasses the fetch-sanity floors", {
   tmp <- withr::local_tempdir(); out <- file.path(tmp, "out")
-  expect_silent(run_update(make_stub_io(), out, force_full = TRUE))
+  # With a dictionary of its own: a fault in dictionary.csv prints a warning.
+  csv <- file.path(tmp, "dictionary.csv")
+  writeLines(c('"table_name","column_name","description","unit","null_means","source"',
+               '"cran_archive","","One row per package.","","",""'), csv)
+  expect_silent(run_update(make_stub_io(), out, force_full = TRUE, dictionary_csv = csv))
 })
 
 # ---------------------------------------------------------------------------

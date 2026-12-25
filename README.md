@@ -79,6 +79,7 @@ For CRAN's data together with the other R Observatory sources, use [r-observator
   `canonical_name`, `identity_state` (`live` or `archived`), `first_seen`,
   `last_seen`. Keyed by `name_lower`.
 - `cran_tarballs` - one row per source tarball file: `package`, `version`, `revision`, `size_bytes`, `mtime` (UTC), `md5sum`, `listing` (`current`, `archive` or `gone`), `first_seen`, `last_seen`, `sha256` and `hashed_at` (UTC, NULL until the file is hashed), keyed by `(package, version, revision)`.
+- `data_dictionary` - what each table and column means.
 
 ## What to know before you use it
 

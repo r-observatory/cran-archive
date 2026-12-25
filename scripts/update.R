@@ -41,6 +41,9 @@ if (!exists("build_archive", mode = "function")) {
   source(file.path(.script_dir, "config.R"))
   source(file.path(.script_dir, "helpers.R"))
 }
+if (!exists("read_dictionary", mode = "function")) {
+  source(file.path(.script_dir, "dictionary.R"))
+}
 
 iso <- function(t) format(t, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
@@ -54,7 +57,8 @@ run_update <- function(io, out_dir, force_full = FALSE,
                        live_floor = CRAN_LIVE_FLOOR,
                        archive_floor = CRAN_ARCHIVE_FLOOR,
                        hash_max_files = TARBALL_HASH_MAX_FILES,
-                       hash_deadline = NULL) {
+                       hash_deadline = NULL,
+                       dictionary_csv = file.path(.script_dir, "..", "dictionary.csv")) {
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
   # 1. Fetch data sources via injectable io
@@ -159,10 +163,21 @@ run_update <- function(io, out_dir, force_full = FALSE,
     no_hashes("skipped")
   }
 
+  # What each table and column means, from dictionary.csv. A fault in that file
+  # costs the day its descriptions, not its release.
+  tryCatch({
+    dictionary <- read_dictionary(dictionary_csv)
+    con <- RSQLite::dbConnect(RSQLite::SQLite(), db_path)
+    tryCatch(write_dictionary(con, dictionary),
+             finally = RSQLite::dbDisconnect(con))
+  }, error = function(e) {
+    cat("::warning::data_dictionary not written: ", conditionMessage(e), "\n", sep = "")
+  })
+
   # 6. Integrity / completeness core over the finalized DB FILE. Every
-  #    connection to db_path is closed above (export_archive, each names write
-  #    and the hashing disconnect before returning), so db_bytes/db_sha256 hash
-  #    the exact published bytes.
+  #    connection to db_path is closed above (export_archive, each names write,
+  #    the hashing and the dictionary disconnect before returning), so
+  #    db_bytes/db_sha256 hash the exact published bytes.
   #
   #    complete = full-not-partial: the DB holds the full dataset the merge
   #    consumes. The archive tables are always a full stateless rebuild (a
