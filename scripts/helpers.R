@@ -499,9 +499,10 @@ build_names_all <- function(archive_list, current_pkgs) {
 #' Fold a per-run name snapshot into the prior published table, append-only.
 #'
 #' Prior rows are never dropped; their first_seen and canonical_name are frozen.
-#' identity_state and last_seen are refreshed for names still present this run;
-#' a name that vanished upstream keeps its prior state. New names get
-#' first_seen = last_seen = now. `prior_df` may be NULL or 0-row.
+#' identity_state is refreshed for names still present this run; a name that
+#' vanished upstream keeps its prior state. last_seen is the day of this run for
+#' every name, vanished ones too. New names get first_seen = last_seen = now.
+#' `prior_df` may be NULL or 0-row.
 #'
 #' @param prior_df   Prior published table, or NULL for a cold start.
 #' @param current_df Per-run snapshot from build_names_all.

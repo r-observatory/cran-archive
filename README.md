@@ -79,13 +79,14 @@ For CRAN's data together with the other R Observatory sources, use [r-observator
   `canonical_name`, `identity_state` (`live` or `archived`), `first_seen`,
   `last_seen`. Keyed by `name_lower`.
 - `cran_tarballs` - one row per source tarball file: `package`, `version`, `revision`, `size_bytes`, `mtime` (UTC), `md5sum`, `listing` (`current`, `archive` or `gone`), `first_seen`, `last_seen`, `sha256` and `hashed_at` (UTC, NULL until the file is hashed), keyed by `(package, version, revision)`.
+- `data_dictionary` - what each table and column means.
 
 ## What to know before you use it
 
 - Take the archival date from `cran_archive`, `cran_archive_history` or `cran_archive_lineage`, not from `cran_archive_events`. The `archived` row there carries the date of the package's last release, which differs from the archival date for 8,065 of the 8,715 archived packages (2026-12-24).
 - CRAN gives neither a reason nor a date for 587 of the 8,715. Their `removal_reason` is NULL and their `archived_on` is the date of the last release.
 - `cran_archive` and `cran_archive_events` hold only packages that are off CRAN now. For one that came back, use `cran_archive_history`.
-- `first_seen` and `last_seen` in `cran_tarballs` and `cran_names_all` say when this pipeline saw something, not when CRAN did. The first run recorded everything with that day's date (2026-10-01 for the tarballs).
+- `first_seen` and `last_seen` in `cran_tarballs` and `cran_names_all` say when this pipeline saw something, not when CRAN did. The first run recorded everything with that day's date (2026-10-01 for the tarballs). In `cran_names_all`, `last_seen` is the day of the last run in every row, also for a name CRAN no longer lists.
 
 ## Updates
 

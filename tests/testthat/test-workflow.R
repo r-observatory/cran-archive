@@ -61,3 +61,16 @@ test_that("the tarball check prints the hash counts and fails only when hashing 
   expect_match(body, '[ "$HASH_STOP" = "error" ]', fixed = TRUE)
   expect_match(body, "::warning::", fixed = TRUE)
 })
+
+test_that("a missing description fails a pull request and not the daily run", {
+  suite <- "        run: Rscript tests/testthat.R"
+  wf <- .update_yml()
+  at <- which(wf == suite)
+  expect_length(at, 1L)
+  expect_match(wf[at - 1L], '^          SKIP_DICTIONARY_TEST: "true"$')
+
+  test_yml <- readLines(testthat::test_path("..", "..", ".github", "workflows", "test.yml"))
+  expect_true(suite %in% test_yml)
+  expect_true("  pull_request:" %in% test_yml)
+  expect_false(any(grepl("SKIP_DICTIONARY_TEST:", test_yml, fixed = TRUE)))
+})
