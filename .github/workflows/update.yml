@@ -101,7 +101,10 @@ jobs:
             any::digest
       - name: Run unit tests
         env:
-          # A missing description must not cost the day; test.yml fails on it.
+          # A test of the publishing that a new runner image breaks must not cost
+          # the day; test.yml runs them.
+          SKIP_PUBLISH_TESTS: "true"
+          # Nor must a missing description; test.yml fails on it.
           SKIP_DICTIONARY_TEST: "true"
         run: Rscript tests/testthat.R
       - name: Build archive database

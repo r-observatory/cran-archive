@@ -115,7 +115,7 @@ test_that("a release made by the step is filled", {
 })
 
 test_that("an upload that fails takes nothing off the release and fails the job", {
-  gh <- local_fake_gh(.old, fail = "upload-incoming-cran-archive.db.part")
+  gh <- local_fake_gh(.old, fail = "upload-cran-archive.db")
   r <- run_step(.publish_step, local_checkout(.new_out()))
   expect_gt(r$status, 0L)
   expect_setequal(gh$names(), names(.old))

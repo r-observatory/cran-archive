@@ -153,7 +153,7 @@ Rscript scripts/update.R out/ --bootstrap  # full rebuild
 Rscript tests/testthat.R                 # unit tests
 ```
 
-The daily run then puts the database on the `current` release, and the manifest after it. An old file is deleted only when its replacement is whole on the release, under the temporary name `incoming-<file>.part` (`scripts/publish.R`). A run that stops before it has renamed the replacement fails, and the next run starts by renaming it.
+The daily run then puts the database on the `current` release, and the manifest after it. An old file is deleted only when its replacement is whole on the release, under the temporary name `incoming-<file>.<start of its sha256>.part` (`scripts/publish.R`). A run that stops before it has renamed the replacement fails, and the next run starts by renaming it.
 
 ## Feedback
 
