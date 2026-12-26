@@ -74,3 +74,57 @@ test_that("a missing description fails a pull request and not the daily run", {
   expect_true("  pull_request:" %in% test_yml)
   expect_false(any(grepl("SKIP_DICTIONARY_TEST:", test_yml, fixed = TRUE)))
 })
+
+# The publish step as GitHub runs it, against the fake release of helper-publish.R.
+.publish_step <- 'Publish to the "current" release'
+.old <- list("cran-archive.db" = "old archive", "manifest.json" = "{}")
+
+# What update.R leaves in out/.
+.new_out <- function(names_healthy = TRUE, tarballs_state = "updated") {
+  manifest <- jsonlite::toJSON(list(changed = TRUE, names_healthy = names_healthy,
+                                    tarballs_state = tarballs_state), auto_unbox = TRUE)
+  list("cran-archive.db" = "new archive", "manifest.json" = as.character(manifest))
+}
+
+test_that("the database goes up first and the manifest last", {
+  gh <- local_fake_gh(.old)
+  r <- run_step(.publish_step, local_checkout(.new_out()))
+  expect_identical(r$status, 0L)
+  expect_identical(uploads(gh$calls()), c("cran-archive.db", "manifest.json"))
+  expect_setequal(gh$names(), names(.old))
+  expect_equal(gh$text("cran-archive.db"), "new archive")
+  expect_match(gh$text("manifest.json"), "tarballs_state", fixed = TRUE)
+})
+
+test_that("a run that could not read the prior tables publishes nothing", {
+  for (files in list(.new_out(names_healthy = FALSE), .new_out(tarballs_state = "unreachable"))) {
+    gh <- local_fake_gh(.old)
+    r <- run_step(.publish_step, local_checkout(files))
+    expect_identical(r$status, 0L)
+    expect_equal(gh$text("cran-archive.db"), "old archive")
+    expect_equal(gh$text("manifest.json"), "{}")
+  }
+})
+
+test_that("a release made by the step is filled", {
+  gh <- local_fake_gh(release = FALSE)
+  r <- run_step(.publish_step, local_checkout(.new_out()))
+  expect_identical(r$status, 0L)
+  expect_length(grep("^release create current ", gh$calls()), 1L)
+  expect_setequal(gh$names(), names(.old))
+})
+
+test_that("an upload that fails takes nothing off the release and fails the job", {
+  gh <- local_fake_gh(.old, fail = "upload-cran-archive.db")
+  r <- run_step(.publish_step, local_checkout(.new_out()))
+  expect_gt(r$status, 0L)
+  expect_setequal(gh$names(), names(.old))
+  expect_equal(gh$text("cran-archive.db"), "old archive")
+  expect_equal(gh$text("manifest.json"), "{}")
+})
+
+test_that("no workflow takes an old file off the release before the new one is there", {
+  for (f in list.files(testthat::test_path("..", "..", ".github", "workflows"), full.names = TRUE)) {
+    expect_false(any(grepl("gh release upload|--clobber", readLines(f))), info = basename(f))
+  }
+})

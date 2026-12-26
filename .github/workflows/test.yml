@@ -23,6 +23,7 @@ jobs:
             any::testthat
             any::withr
             any::digest
-      # SKIP_DICTIONARY_TEST is not set here, so a column without a description fails.
+      # SKIP_DICTIONARY_TEST and SKIP_PUBLISH_TESTS are not set here, so a column
+      # without a description fails, and so does a fault in the publishing.
       - name: Run unit tests
         run: Rscript tests/testthat.R
